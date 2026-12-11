@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Cita - Clínica Dental Sta Clara</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white dark:bg-slate-900 shadow-sm sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <a href="/" class="text-xl md:text-2xl font-bold text-blue-600 dark:text-blue-400">Clínica Dental Sta Clara</a>
+            </div>
+            <nav class="flex space-x-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+                <a href="/" class="hover:text-blue-600 transition">Inicio</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="py-12 px-4 max-w-3xl mx-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="bg-blue-600 p-8 text-white text-center">
+                <h1 class="text-3xl font-extrabold mb-2">Reserva tu Cita</h1>
+                <p class="text-blue-100">Completa el formulario para agendar tu consulta médica.</p>
+            </div>
+            
+            <form action="/agendar" method="POST" class="p-8 space-y-6">
+                <!-- Datos del Paciente -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="name" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Nombre Completo</label>
+                        <input type="text" id="name" name="name" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="email" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Correo Electrónico</label>
+                        <input type="email" id="email" name="email" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="phone" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Teléfono</label>
+                        <input type="tel" id="phone" name="phone" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="doctor_id" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Selecciona tu Especialista</label>
+                        <select id="doctor_id" name="doctor_id" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="">Seleccione un doctor...</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">{{ doctor.name }} - {{ doctor.specialty }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Detalles de la Cita -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label for="date" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Fecha y Hora</label>
+                        <input type="datetime-local" id="date" name="date" required class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="description" class="text-sm font-semibold text-slate-700 dark:text-slate-300">Motivo de la Consulta</label>
+                        <textarea id="description" name="description" rows="1" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 outline-none transition"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xl py-4 rounded-2xl transition-all duration-300 shadow-xl hover:shadow-emerald-500/30 hover:-translate-y-0.5">
+                        Confirmar Cita
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer Minimalista -->
+    <footer class="py-8 bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 text-xs border-t border-slate-200 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-bold text-slate-800 dark:text-slate-200 text-sm">Clínica Dental Santa Clara</p>
+            <p>&copy; 2026 Clínica Dental Santa Clara. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dark Mode Logic
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</body>
+</html>
