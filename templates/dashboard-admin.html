@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo | Clínica Dental Sta Clara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brandDark: '#070d19',
+            cardDark: '#0f172a',
+            borderDark: '#1e293b'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brandDark text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Barra Superior -->
+  <header class="bg-cardDark border-b border-borderDark sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base text-white">Panel Administrativo</h1>
+          <p class="text-[11px] text-slate-400">Clínica Dental Santa Clara · {{ admin_nombre }}</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs text-slate-400 hover:text-white transition hidden sm:inline">Ver Sitio Público</a>
+        <a href="/logout-admin" class="px-3.5 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition">
+          Cerrar Sesión
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-8">
+
+    <!-- Métricas Globales -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-cardDark border border-borderDark p-5 rounded-2xl">
+        <p class="text-xs text-slate-400 uppercase font-semibold">Total de Citas</p>
+        <p class="text-3xl font-extrabold text-white mt-1">{{ citas|length }}</p>
+      </div>
+
+      <div class="bg-cardDark border border-borderDark p-5 rounded-2xl">
+        <p class="text-xs text-slate-400 uppercase font-semibold">Por Validar Pago</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-1">
+          {{ citas | selectattr('estatus', 'equalto', 'pendiente_pago') | list | length }}
+        </p>
+      </div>
+
+      <div class="bg-cardDark border border-borderDark p-5 rounded-2xl">
+        <p class="text-xs text-slate-400 uppercase font-semibold">Anticipos Confirmados</p>
+        {% set confirmadas = citas | rejectattr('estatus', 'equalto', 'pendiente_pago') | list | length %}
+        <p class="text-3xl font-extrabold text-emerald-400 mt-1">${{ confirmadas * 150 }} <span class="text-xs font-normal text-slate-400">MXN</span></p>
+      </div>
+
+      <div class="bg-cardDark border border-borderDark p-5 rounded-2xl">
+        <p class="text-xs text-slate-400 uppercase font-semibold">Especialistas Activos</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-1">{{ doctores|length }}</p>
+      </div>
+    </section>
+
+    <!-- Tabla Global de Citas -->
+    <section class="bg-cardDark border border-borderDark rounded-2xl overflow-hidden shadow-xl">
+      <div class="p-6 border-b border-borderDark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Control General de Citas y Pagos</h2>
+          <p class="text-xs text-slate-400">Valida referencias SPEI, cambia estatus o elimina registros de prueba.</p>
+        </div>
+        <a href="/agendar" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+          + Nueva Cita Manual
+        </a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-brandDark/60 text-[11px] uppercase tracking-wider text-slate-400 border-b border-borderDark">
+              <th class="py-3.5 px-4">Folio</th>
+              <th class="py-3.5 px-4">Paciente</th>
+              <th class="py-3.5 px-4">Servicio / Especialista</th>
+              <th class="py-3.5 px-4">Fecha y Hora</th>
+              <th class="py-3.5 px-4">Ref. Anticipo</th>
+              <th class="py-3.5 px-4">Estatus</th>
+              <th class="py-3.5 px-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-borderDark text-sm">
+            {% for c in citas %}
+            <tr id="fila-{{ c.folio }}" class="hover:bg-slate-800/40 transition">
+              <td class="py-4 px-4 font-mono font-bold text-amber-400 text-xs">{{ c.folio }}</td>
+              <td class="py-4 px-4">
+                <p class="font-semibold text-white">{{ c.paciente_nombre }}</p>
+                <a href="https://wa.me/52{{ c.paciente_telefono }}" target="_blank" class="text-xs text-emerald-400 hover:underline">
+                  📱 {{ c.paciente_telefono }}
+                </a>
+              </td>
+              <td class="py-4 px-4">
+                <p class="text-slate-200 font-medium">{{ c.servicio }}</p>
+                <p class="text-xs text-slate-400">{{ c.doctor }}</p>
+              </td>
+              <td class="py-4 px-4">
+                <p class="text-slate-200">{{ c.fecha }}</p>
+                <p class="text-xs text-slate-400">{{ c.hora }}</p>
+              </td>
+              <td class="py-4 px-4 font-mono text-xs text-slate-300">
+                {{ c.referencia_pago if c.referencia_pago else 'Sin ref.' }}
+              </td>
+              <td class="py-4 px-4">
+                <select onchange="cambiarEstatus('{{ c.folio }}', this.value)"
+                  class="bg-brandDark border border-borderDark text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-amber-500">
+                  <option value="pendiente_pago" {% if c.estatus == 'pendiente_pago' %}selected{% endif %}>🟡 Pendiente Pago</option>
+                  <option value="confirmada" {% if c.estatus == 'confirmada' %}selected{% endif %}>🟢 Confirmada</option>
+                  <option value="atendida" {% if c.estatus == 'atendida' %}selected{% endif %}>🔵 Atendida</option>
+                </select>
+              </td>
+              <td class="py-4 px-4 text-right">
+                <button type="button" onclick="eliminarCita('{{ c.folio }}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-semibold transition">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" class="py-10 text-center text-slate-500 text-sm">
+                No hay citas registradas todavía.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gestión de Especialistas -->
+    <section class="grid md:grid-cols-2 gap-6">
+      <!-- Lista de Doctores -->
+      <div class="bg-cardDark border border-borderDark rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-white">Especialistas Registrados</h2>
+        <div class="space-y-3">
+          {% for d in doctores %}
+          <div class="p-3.5 rounded-xl bg-brandDark border border-borderDark flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-sm text-white">{{ d.nombre }}</p>
+              <p class="text-xs text-slate-400">{{ d.especialidad }} · {{ d.correo }}</p>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Activo</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Agregar Nuevo Especialista -->
+      <div class="bg-cardDark border border-borderDark rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-white">Registrar Nuevo Especialista</h2>
+        <form method="POST" action="/admin/doctores" class="space-y-3">
+          <input type="text" name="nombre" required placeholder="Nombre completo (ej. Dra. Laura Méndez)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-brandDark border border-borderDark text-sm text-white focus:outline-none focus:border-amber-500" />
+          <input type="text" name="especialidad" required placeholder="Especialidad (ej. Ortodoncia)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-brandDark border border-borderDark text-sm text-white focus:outline-none focus:border-amber-500" />
+          <div class="grid grid-cols-2 gap-3">
+            <input type="email" name="correo" required placeholder="Correo de acceso"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brandDark border border-borderDark text-sm text-white focus:outline-none focus:border-amber-500" />
+            <input type="text" name="password" required placeholder="Contraseña"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-brandDark border border-borderDark text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition">
+            + Guardar Especialista
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    async function cambiarEstatus(folio, estatus) {
+      const res = await fetch('/api/citas/estatus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folio, estatus })
+      });
+      if (res.ok) {
+        window.location.reload();
+      }
+    }
+
+    async function eliminarCita(folio) {
+      if (!confirm(`¿Seguro que deseas eliminar la cita ${folio}?`)) return;
+      const res = await fetch('/api/citas/eliminar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folio })
+      });
+      if (res.ok) {
+        document.getElementById(`fila-${folio}`)?.remove();
+      }
+    }
+  </script>
+</body>
+</html>
