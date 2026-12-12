@@ -34,7 +34,7 @@
   <!-- Navbar superior -->
   <header class="no-print border-b border-slate-200 dark:border-borderDark bg-white/80 dark:bg-brandDark/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-      <a href="index.html" class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition">
+      <a href="/" class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
@@ -127,9 +127,12 @@
         </div>
 
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-            Horarios disponibles
-          </p>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Horarios disponibles
+            </p>
+            <span id="slotsStatusText" class="text-[11px] text-slate-400"></span>
+          </div>
           <div id="timeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
             <!-- Horarios generados por JS -->
           </div>
@@ -169,6 +172,9 @@
             <span class="font-bold text-emerald-500">$150.00 MXN</span>
           </div>
         </div>
+
+        <!-- Alerta de error si el horario se ocupó -->
+        <div id="submitErrorBox" class="hidden p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs"></div>
 
         <form id="patientForm" class="space-y-4">
           <div>
@@ -237,8 +243,8 @@
             <button type="button" onclick="goToStep(3)" class="px-4 py-2 text-sm rounded-lg border border-slate-300 dark:border-borderDark hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               ← Atrás
             </button>
-            <button type="submit"
-              class="px-6 py-3 text-sm font-semibold rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 transition">
+            <button type="submit" id="btnSubmitCita"
+              class="px-6 py-3 text-sm font-semibold rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 disabled:opacity-50 transition">
               Generar Comprobante de Cita ✓
             </button>
           </div>
@@ -316,7 +322,7 @@
               class="py-2.5 px-4 text-xs font-semibold rounded-xl border border-slate-300 dark:border-borderDark hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               🖨️ Imprimir / Guardar PDF
             </button>
-            <a href="index.html"
+            <a href="/"
               class="py-2.5 px-4 text-xs font-semibold text-center rounded-xl border border-slate-300 dark:border-borderDark hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               Volver al inicio
             </a>
@@ -328,10 +334,8 @@
   </main>
 
   <script>
-    // Número de WhatsApp de la clínica (cámbialo por el real de cada consultorio)
-    const CLINIC_WHATSAPP = '529221234567';
+    const CLINIC_WHATSAPP = '529221145756';
 
-    // Catálogo inicial (en el siguiente paso vendrá directo de Flask/SQLite)
     const SERVICES = [
       { id: 'valoracion', name: 'Valoración y Diagnóstico', duration: '30 min', tag: 'Consulta inicial', desc: 'Revisión clínica completa y presupuesto personalizado.' },
       { id: 'limpieza', name: 'Limpieza Dental Ultrasónica', duration: '45 min', tag: 'Profilaxis', desc: 'Eliminación de sarro, placa y pulido dental.' },
@@ -350,7 +354,8 @@
       service: null,
       doctor: null,
       date: '',
-      time: ''
+      time: '',
+      occupiedSlots: []
     };
 
     // Toggle modo oscuro/claro
@@ -379,11 +384,11 @@
     dateInput.value = isoToday;
     state.date = isoToday;
 
-    dateInput.addEventListener('change', (e) => {
+    dateInput.addEventListener('change', async (e) => {
       state.date = e.target.value;
       state.time = '';
       document.getElementById('btnToStep4').disabled = true;
-      renderTimeSlots();
+      await fetchOccupiedAndRender();
     });
 
     // Render Paso 1: Servicios
@@ -428,26 +433,55 @@
       `).join('');
     }
 
-    function selectDoctor(doctorId) {
+    async function selectDoctor(doctorId) {
       state.doctor = DOCTORS.find(d => d.id === doctorId);
       state.time = '';
       document.getElementById('btnToStep4').disabled = true;
       document.getElementById('selectedDoctorBadge').textContent = state.doctor.name;
-      renderTimeSlots();
       goToStep(3);
+      await fetchOccupiedAndRender();
+    }
+
+    // Consultar horarios reales ocupados en SQLite
+    async function fetchOccupiedAndRender() {
+      const grid = document.getElementById('timeSlotsGrid');
+      const statusText = document.getElementById('slotsStatusText');
+      statusText.textContent = 'Consultando disponibilidad...';
+      grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">Cargando horarios...</div>`;
+
+      try {
+        const params = new URLSearchParams({
+          doctor: state.doctor.name,
+          fecha: state.date
+        });
+        const res = await fetch(`/api/horarios-ocupados?${params.toString()}`);
+        const data = await res.json();
+        state.occupiedSlots = data.ocupados || [];
+      } catch (err) {
+        state.occupiedSlots = [];
+      }
+
+      const libres = ALL_SLOTS.length - state.occupiedSlots.length;
+      statusText.textContent = `${libres} de ${ALL_SLOTS.length} libres`;
+      renderTimeSlots();
     }
 
     // Render Paso 3: Horarios
     function renderTimeSlots() {
       const grid = document.getElementById('timeSlotsGrid');
-      const occupied = state.doctor.id === 1 ? ['10:00 AM', '05:00 PM'] : ['11:00 AM', '06:00 PM'];
 
       grid.innerHTML = ALL_SLOTS.map(slot => {
-        const isBusy = occupied.includes(slot);
+        const isBusy = state.occupiedSlots.includes(slot);
         const isSelected = state.time === slot;
+
         if (isBusy) {
-          return `<button type="button" disabled class="py-2.5 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-borderDark text-slate-400 dark:text-slate-600 line-through cursor-not-allowed">${slot}</button>`;
+          return `
+            <button type="button" disabled title="Horario reservado"
+              class="py-2.5 px-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-borderDark bg-slate-100/50 dark:bg-brandDark/40 text-slate-400 dark:text-slate-600 line-through cursor-not-allowed">
+              ${slot}
+            </button>`;
         }
+
         return `
           <button type="button" onclick="selectTime('${slot}')"
             class="py-2.5 px-2 rounded-xl text-xs font-semibold border transition ${
@@ -468,6 +502,7 @@
 
     // Navegación entre pasos
     function goToStep(step) {
+      document.getElementById('submitErrorBox').classList.add('hidden');
       [1, 2, 3, 4].forEach(n => {
         document.getElementById(`step-${n}`).classList.toggle('hidden', n !== step);
         const bar = document.getElementById(`prog-${n}`);
@@ -490,37 +525,76 @@
       }
     }
 
-    // Generación de Comprobante
-    document.getElementById('patientForm').addEventListener('submit', (e) => {
+    // Guardar cita en SQLite y generar comprobante
+    document.getElementById('patientForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btnSubmit = document.getElementById('btnSubmitCita');
+      const errorBox = document.getElementById('submitErrorBox');
+      errorBox.classList.add('hidden');
+
       const name = document.getElementById('patientName').value.trim();
-      const phone = document.getElementById('p+atientPhone').value.trim();
+      const phone = document.getElementById('patientPhone').value.trim();
       const ref = document.getElementById('paymentRef').value.trim();
-      const code = 'SC-' + Math.floor(1000 + Math.random() * 9000);
 
-      document.getElementById('bookingHeader').classList.add('hidden');
-      document.getElementById('step-4').classList.add('hidden');
-      document.getElementById('step-success').classList.remove('hidden');
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Registrando cita...';
 
-      document.getElementById('bookingCode').textContent = `FOLIO: ${code}`;
-      document.getElementById('confName').textContent = name;
-      document.getElementById('confPhone').textContent = phone;
-      document.getElementById('confService').textContent = state.service.name;
-      document.getElementById('confDoctor').textContent = state.doctor.name;
-      document.getElementById('confDateTime').textContent = `${state.date} · ${state.time}`;
-      document.getElementById('confRef').textContent = ref ? `(Ref: ${ref})` : '';
+      try {
+        const response = await fetch('/api/citas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre: name,
+            telefono: phone,
+            referencia: ref,
+            servicio: state.service.name,
+            doctor: state.doctor.name,
+            fecha: state.date,
+            hora: state.time
+          })
+        });
 
-      // Mensaje prellenado para WhatsApp
-      const waText = encodeURIComponent(
-        `Hola, adjunto el comprobante de mi anticipo ($150 MXN) para confirmar mi cita:\n\n` +
-        `• *Folio:* ${code}\n` +
-        `• *Paciente:* ${name}\n` +
-        `• *Motivo:* ${state.service.name}\n` +
-        `• *Especialista:* ${state.doctor.name}\n` +
-        `• *Fecha y hora:* ${state.date} a las ${state.time}` +
-        (ref ? `\n• *Ref. SPEI:* ${ref}` : '')
-      );
-      document.getElementById('whatsappShareBtn').href = `https://wa.me/${CLINIC_WHATSAPP}?text=${waText}`;
+        const result = await response.json();
+
+        if (!response.ok) {
+          errorBox.textContent = result.message || 'No se pudo agendar en ese horario. Intenta con otra hora.';
+          errorBox.classList.remove('hidden');
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Generar Comprobante de Cita ✓';
+          return;
+        }
+
+        const code = result.folio;
+
+        document.getElementById('bookingHeader').classList.add('hidden');
+        document.getElementById('step-4').classList.add('hidden');
+        document.getElementById('step-success').classList.remove('hidden');
+
+        document.getElementById('bookingCode').textContent = `FOLIO: ${code}`;
+        document.getElementById('confName').textContent = name;
+        document.getElementById('confPhone').textContent = phone;
+        document.getElementById('confService').textContent = state.service.name;
+        document.getElementById('confDoctor').textContent = state.doctor.name;
+        document.getElementById('confDateTime').textContent = `${state.date} · ${state.time}`;
+        document.getElementById('confRef').textContent = ref ? `(Ref: ${ref})` : '';
+
+        const waText = encodeURIComponent(
+          `Hola, adjunto el comprobante de mi anticipo ($150 MXN) para confirmar mi cita:\n\n` +
+          `• *Folio:* ${code}\n` +
+          `• *Paciente:* ${name}\n` +
+          `• *Motivo:* ${state.service.name}\n` +
+          `• *Especialista:* ${state.doctor.name}\n` +
+          `• *Fecha y hora:* ${state.date} a las ${state.time}` +
+          (ref ? `\n• *Ref. SPEI:* ${ref}` : '')
+        );
+        document.getElementById('whatsappShareBtn').href = `https://wa.me/${CLINIC_WHATSAPP}?text=${waText}`;
+
+      } catch (err) {
+        errorBox.textContent = 'Error de conexión con el servidor. Verifica que Flask esté activo.';
+        errorBox.classList.remove('hidden');
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Generar Comprobante de Cita ✓';
+      }
     });
 
     renderServices();
