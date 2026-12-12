@@ -26,9 +26,9 @@
 
             <!-- Navegación Visible (Servicios, Especialistas, Ubicación) -->
             <nav class="hidden md:flex space-x-6 text-sm font-medium text-slate-600 dark:text-slate-300">
-                <a href="#servicios" data-es="Servicios" data-en="Services" class="hover:text-blue-600 transition">Servicios</a>
-                <a href="#doctores" data-es="Especialistas" data-en="Specialists" class="hover:text-blue-600 transition">Especialistas</a>
-                <a href="#contacto" data-es="Ubicación" data-en="Location" class="hover:text-blue-600 transition">Ubicación</a>
+                <a href="#servicios" class="hover:text-blue-600 transition">Servicios</a>
+                <a href="#doctores" class="hover:text-blue-600 transition">Especialistas</a>
+                <a href="#contacto" class="hover:text-blue-600 transition">Ubicación</a>
             </nav>
             
             <div class="flex items-center space-x-3 relative">
@@ -40,7 +40,7 @@
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
-                        <span data-es="Iniciar Sesión" data-en="Log In">Iniciar Sesión</span>
+                        <span>Iniciar Sesión</span>
                         <svg class="w-3.5 h-3.5 stroke-current ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
@@ -48,14 +48,14 @@
 
                     <!-- Submenú para elegir el rol de acceso -->
                     <div id="login-dropdown" class="hidden absolute right-0 top-12 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-2 z-50 transition-all">
-                        <div class="px-4 py-1 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider" data-es="Tipo de acceso" data-en="Access type">Tipo de acceso</div>
+                        <div class="px-4 py-1 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Tipo de acceso</div>
                     
                         <!-- Rol Doctor -->
                         <a href="/login-doctor" class="flex items-center space-x-3 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
                             <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
                             </svg>
-                            <span data-es="Portal Doctor" data-en="Doctor Portal">Portal Doctor</span>
+                            <span>Portal Doctor</span>
                         </a>
 
                         <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
@@ -66,7 +66,7 @@
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                             </svg>
-                            <span data-es="Administrador" data-en="Administrator">Administrador</span>
+                            <span>Administrador</span>
                         </a>
                     </div>
                 </div>
@@ -79,21 +79,12 @@
                     </svg>
                 </button>
 
-                <!-- Menú Desplegable de Ajustes (Modo Oscuro e Idioma) -->
+                <!-- Menú Desplegable de Ajustes (Modo Oscuro) -->
                 <div id="config-dropdown" class="hidden absolute right-0 top-12 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-2 z-50 transition-all">
-                    
-                    <!-- Botón Modo Oscuro -->
                     <button id="theme-toggle" type="button" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-between">
-                        <span id="theme-text" data-es="Modo Oscuro" data-en="Dark Mode">Modo Oscuro</span>
+                        <span id="theme-text">Modo Oscuro</span>
                         <span id="theme-icon" class="flex items-center justify-center"></span>
                     </button>
-
-                    <!-- Botón Cambiar Idioma -->
-                    <button id="lang-toggle" type="button" onclick="toggleLanguage()" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center justify-between">
-                        <span data-es="Idioma" data-en="Language">Idioma</span>
-                        <span id="lang-label" class="font-bold text-xs bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 px-2 py-0.5 rounded">ES / EN</span>
-                    </button>
-
                 </div>
 
             </div>
@@ -106,15 +97,15 @@
             
             <!-- Columna Izquierda: Texto y Botón Principal Único -->
             <div class="p-8 md:p-12 lg:p-16 space-y-6 z-10">
-                <span data-es="Clínica Dental Santa Clara" data-en="Santa Clara Dental Clinic" class="text-xs font-bold uppercase tracking-widest text-blue-300 bg-blue-800/60 dark:bg-slate-800/80 px-3 py-1 rounded-full inline-block">
+                <span class="text-xs font-bold uppercase tracking-widest text-blue-300 bg-blue-800/60 dark:bg-slate-800/80 px-3 py-1 rounded-full inline-block">
                     Clínica Dental Santa Clara
                 </span>
                 
-                <h1 data-es="Sonrisas saludables y diseño dental avanzado en Minatitlán" data-en="Healthy smiles and advanced dental design in Minatitlán" class="text-3xl md:text-5xl font-extrabold leading-tight">
+                <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">
                     Sonrisas saludables y diseño dental avanzado en Minatitlán
                 </h1>
                 
-                <p data-es="Especialistas comprometidos con tu salud bucal, equipamiento moderno y un trato humano excepcional a tu alcance." data-en="Specialists committed to your oral health, modern equipment, and exceptional care at your reach." class="text-blue-100 dark:text-slate-300 text-base md:text-lg leading-relaxed">
+                <p class="text-blue-100 dark:text-slate-300 text-base md:text-lg leading-relaxed">
                     Especialistas comprometidos con tu salud bucal, equipamiento moderno y un trato humano excepcional a tu alcance.
                 </p>
 
@@ -127,7 +118,7 @@
                             <line x1="8" y1="2" x2="8" y2="6"></line>
                             <line x1="3" y1="10" x2="21" y2="10"></line>
                         </svg>
-                        <span data-es="Reserva ahora" data-en="Book Now">Reserva ahora</span>
+                        <span>Reserva ahora</span>
                     </a>
                 </div>
             </div>
@@ -176,8 +167,8 @@
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                     </svg>
                 </div>
-                <h3 data-es="Atención Rápida" data-en="Fast Attention" class="font-bold text-lg mb-1 text-slate-800 dark:text-white">Atención Rápida</h3>
-                <p data-es="Sin largas esperas, agendando tu horario directamente en línea." data-en="No long waits, booking your slot directly online." class="text-slate-600 dark:text-slate-300 text-sm">Sin largas esperas, agendando tu horario directamente en línea.</p>
+                <h3 class="font-bold text-lg mb-1 text-slate-800 dark:text-white">Atención Rápida</h3>
+                <p class="text-slate-600 dark:text-slate-300 text-sm">Sin largas esperas, agendando tu horario directamente en línea.</p>
             </div>
 
             <!-- Beneficio 2: Especialistas Certificados -->
@@ -188,8 +179,8 @@
                         <path d="M9 12l2 2 4-4"></path>
                     </svg>
                 </div>
-                <h3 data-es="Especialistas Certificados" data-en="Certified Specialists" class="font-bold text-lg mb-1 text-slate-800 dark:text-white">Especialistas Certificados</h3>
-                <p data-es="Médicos con cédula profesional y amplia trayectoria." data-en="Licensed doctors with extensive professional experience." class="text-slate-600 dark:text-slate-300 text-sm">Médicos con cédula profesional y amplia trayectoria.</p>
+                <h3 class="font-bold text-lg mb-1 text-slate-800 dark:text-white">Especialistas Certificados</h3>
+                <p class="text-slate-600 dark:text-slate-300 text-sm">Médicos con cédula profesional y amplia trayectoria.</p>
             </div>
 
             <!-- Beneficio 3: Ubicación Céntrica -->
@@ -200,8 +191,8 @@
                         <circle cx="12" cy="10" r="3"></circle>
                     </svg>
                 </div>
-                <h3 data-es="Ubicación Céntrica" data-en="Central Location" class="font-bold text-lg mb-1 text-slate-800 dark:text-white">Ubicación Céntrica</h3>
-                <p data-es="Fácil acceso y zona segura en Minatitlán, Veracruz." data-en="Easy access in a safe area in Minatitlán, Veracruz." class="text-slate-600 dark:text-slate-300 text-sm">Fácil acceso y zona segura en Minatitlán, Veracruz.</p>
+                <h3 class="font-bold text-lg mb-1 text-slate-800 dark:text-white">Ubicación Céntrica</h3>
+                <p class="text-slate-600 dark:text-slate-300 text-sm">Fácil acceso y zona segura en Minatitlán, Veracruz.</p>
             </div>
         </div>
     </section>
@@ -209,8 +200,8 @@
     <!-- Servicios -->
     <section id="servicios" class="py-16 max-w-7xl mx-auto px-4">
         <div class="text-center mb-12">
-            <h2 data-es="Nuestros Servicios Médicos" data-en="Our Medical Services" class="text-3xl font-bold text-slate-900 dark:text-white">Nuestros Servicios Médicos</h2>
-            <p data-es="Soluciones integrales para el cuidado de tu salud." data-en="Comprehensive solutions for your health care." class="text-slate-600 dark:text-slate-400 mt-2">Soluciones integrales para el cuidado de tu salud.</p>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Nuestros Servicios Médicos</h2>
+            <p class="text-slate-600 dark:text-slate-400 mt-2">Soluciones integrales para el cuidado de tu salud.</p>
         </div>
         
         <div class="grid md:grid-cols-3 gap-8">
@@ -220,9 +211,9 @@
                         <path d="M12 2C8.5 2 6 4.5 6 7.5c0 3 1.5 6 2 9 .5 3 1.5 5.5 4 5.5s3.5-2.5 4-5.5c.5-3 2-6 2-9C18 4.5 15.5 2 12 2z"></path>
                     </svg>
                 </div>
-                <h3 data-es="Odontología Integral" data-en="Comprehensive Dentistry" class="font-bold text-xl mb-2 text-slate-900 dark:text-white">Odontología Integral</h3>
-                <p data-es="Cuidado dental avanzado, limpiezas, ortodoncia y estética dental sin dolor." data-en="Advanced dental care, cleanings, orthodontics, and painless cosmetic dentistry." class="text-slate-600 dark:text-slate-300 text-sm mb-4">Cuidado dental avanzado, limpiezas, ortodoncia y estética dental sin dolor.</p>
-                <a href="https://wa.me/529221145756?text=Hola,%20me%20interesa%20información%20sobre%20Odontología" target="_blank" data-es="Consultar precio &rarr;" data-en="Ask for pricing &rarr;" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">Consultar precio &rarr;</a>
+                <h3 class="font-bold text-xl mb-2 text-slate-900 dark:text-white">Odontología Integral</h3>
+                <p class="text-slate-600 dark:text-slate-300 text-sm mb-4">Cuidado dental avanzado, limpiezas, ortodoncia y estética dental sin dolor.</p>
+                <a href="https://wa.me/529221145756?text=Hola,%20me%20interesa%20información%20sobre%20Odontología" target="_blank" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">Consultar precio &rarr;</a>
             </div>
 
             <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 hover:shadow-md transition">
@@ -232,9 +223,9 @@
                         <path d="M12 14c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"></path>
                     </svg>
                 </div>
-                <h3 data-es="Pediatría" data-en="Pediatrics" class="font-bold text-xl mb-2 text-slate-900 dark:text-white">Pediatría</h3>
-                <p data-es="Seguimiento al desarrollo infantil, control de vacunas y atención especializada para tus hijos." data-en="Child development monitoring, vaccination control, and specialized care for your kids." class="text-slate-600 dark:text-slate-300 text-sm mb-4">Seguimiento al desarrollo infantil, control de vacunas y atención especializada para tus hijos.</p>
-                <a href="https://wa.me/529221145756?text=Hola,%20me%20interesa%20información%20sobre%20Pediatría" target="_blank" data-es="Consultar precio &rarr;" data-en="Ask for pricing &rarr;" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">Consultar precio &rarr;</a>
+                <h3 class="font-bold text-xl mb-2 text-slate-900 dark:text-white">Pediatría</h3>
+                <p class="text-slate-600 dark:text-slate-300 text-sm mb-4">Seguimiento al desarrollo infantil, control de vacunas y atención especializada para tus hijos.</p>
+                <a href="https://wa.me/529221145756?text=Hola,%20me%20interesa%20información%20sobre%20Pediatría" target="_blank" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">Consultar precio &rarr;</a>
             </div>
 
             <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 hover:shadow-md transition">
@@ -243,9 +234,9 @@
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
                 </div>
-                <h3 data-es="Medicina General" data-en="General Medicine" class="font-bold text-xl mb-2 text-slate-900 dark:text-white">Medicina General</h3>
-                <p data-es="Diagnóstico oportuno, control de enfermedades crónicas y consultas preventivas." data-en="Timely diagnosis, chronic disease management, and preventive medical consultations." class="text-slate-600 dark:text-slate-300 text-sm mb-4">Diagnóstico oportuno, control de enfermedades crónicas y consultas preventivas.</p>
-                <a href="https://wa.me/529221145756?text=Hola,%20me%20interesa%20información%20sobre%20Medicina%20General" target="_blank" data-es="Consultar precio &rarr;" data-en="Ask for pricing &rarr;" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">Consultar precio &rarr;</a>
+                <h3 class="font-bold text-xl mb-2 text-slate-900 dark:text-white">Medicina General</h3>
+                <p class="text-slate-600 dark:text-slate-300 text-sm mb-4">Diagnóstico oportuno, control de enfermedades crónicas y consultas preventivas.</p>
+                <a href="https://wa.me/529221145756?text=Hola,%20me%20interesa%20información%20sobre%20Medicina%20General" target="_blank" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">Consultar precio &rarr;</a>
             </div>
         </div>
     </section>
@@ -254,8 +245,8 @@
     <section id="doctores" class="py-16 bg-white dark:bg-slate-900 border-t dark:border-slate-800 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4">
             <div class="text-center mb-12">
-                <h2 data-es="Nuestros Especialistas" data-en="Our Specialists" class="text-3xl font-bold text-slate-900 dark:text-white">Nuestros Especialistas</h2>
-                <p data-es="Profesionales certificados dedicados a tu salud." data-en="Certified professionals dedicated to your health." class="text-slate-600 dark:text-slate-400 mt-2">Profesionales certificados dedicados a tu salud.</p>
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Nuestros Especialistas</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">Profesionales certificados dedicados a tu salud.</p>
             </div>
             <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                 
@@ -264,11 +255,11 @@
                     <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=300" alt="Dr. Ricardo Gómez" class="w-20 h-20 rounded-full object-cover shadow-sm flex-shrink-0">
                     <div class="text-center sm:text-left w-full">
                         <h3 class="font-bold text-lg text-slate-900 dark:text-white">Dr. Ricardo Gómez</h3>
-                        <p data-es="Odontología y Estética Dental" data-en="Dentistry & Cosmetic Dentistry" class="text-blue-600 dark:text-blue-400 text-sm font-medium">Odontología y Estética Dental</p>
-                        <p data-es="Céd. Prof. 12345678" data-en="Lic. No. 12345678" class="text-slate-500 dark:text-slate-400 text-xs mt-1">Céd. Prof. 12345678</p>
+                        <p class="text-blue-600 dark:text-blue-400 text-sm font-medium">Odontología y Estética Dental</p>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Céd. Prof. 12345678</p>
                         
                         <!-- Botón directo a WhatsApp con mensaje específico -->
-                        <a href="https://wa.me/529221145756?text=Hola,%20me%20gustaría%20agendar%20una%20consulta%20específica%20con%20el%20Dr.%20Ricardo%20Gómez" target="_blank" data-es="Consulta con Dr. Ricardo &rarr;" data-en="Consult Dr. Ricardo &rarr;" class="inline-block mt-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                        <a href="https://wa.me/529221145756?text=Hola,%20me%20gustaría%20agendar%20una%20consulta%20específica%20con%20el%20Dr.%20Ricardo%20Gómez" target="_blank" class="inline-block mt-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                             Consulta con Dr. Ricardo &rarr;
                         </a>
                     </div>
@@ -279,11 +270,11 @@
                     <img src="https://images.unsplash.com/photo-1594824813575-b6d393fb4577?auto=format&fit=crop&q=80&w=300" alt="Dra. María Elena Ruiz" class="w-20 h-20 rounded-full object-cover shadow-sm flex-shrink-0">
                     <div class="text-center sm:text-left w-full">
                         <h3 class="font-bold text-lg text-slate-900 dark:text-white">Dra. María Elena Ruiz</h3>
-                        <p data-es="Pediatría y Desarrollo Infantil" data-en="Pediatrics & Child Development" class="text-blue-600 dark:text-blue-400 text-sm font-medium">Pediatría y Desarrollo Infantil</p>
-                        <p data-es="Céd. Prof. 87654321" data-en="Lic. No. 87654321" class="text-slate-500 dark:text-slate-400 text-xs mt-1">Céd. Prof. 87654321</p>
+                        <p class="text-blue-600 dark:text-blue-400 text-sm font-medium">Pediatría y Desarrollo Infantil</p>
+                        <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">Céd. Prof. 87654321</p>
                         
                         <!-- Botón directo a WhatsApp con mensaje específico -->
-                        <a href="https://wa.me/529221145756?text=Hola,%20me%20gustaría%20agendar%20una%20consulta%20específica%20con%20la%20Dra.%20María%20Elena%20Ruiz" target="_blank" data-es="Consulta con Dra. María Elena &rarr;" data-en="Consult Dra. Maria Elena &rarr;" class="inline-block mt-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                        <a href="https://wa.me/529221145756?text=Hola,%20me%20gustaría%20agendar%20una%20consulta%20específica%20con%20la%20Dra.%20María%20Elena%20Ruiz" target="_blank" class="inline-block mt-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                             Consulta con Dra. María Elena &rarr;
                         </a>
                     </div>
@@ -299,8 +290,8 @@
             
             <!-- Encabezado -->
             <div class="text-center mb-12">
-                <h2 data-es="Preguntas Frecuentes" data-en="Frequently Asked Questions" class="text-3xl font-bold text-slate-900 dark:text-white">Preguntas Frecuentes</h2>
-                <p data-es="Resolvemos tus dudas principales antes de agendar tu consulta." data-en="We answer your main questions before booking your appointment." class="text-slate-600 dark:text-slate-400 mt-2">Resolvemos tus dudas principales antes de agendar tu consulta.</p>
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Preguntas Frecuentes</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">Resolvemos tus dudas principales antes de agendar tu consulta.</p>
             </div>
 
             <!-- Acordeón de Preguntas -->
@@ -309,12 +300,12 @@
                 <!-- Pregunta 1 -->
                 <details class="group bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 transition-all [&_summary::-webkit-details-marker]:hidden">
                     <summary class="flex items-center justify-between cursor-pointer font-semibold text-slate-900 dark:text-white text-base">
-                        <span data-es="¿Necesito agendar cita o puedo llegar directo?" data-en="Do I need an appointment or can I walk in?">¿Necesito agendar cita o puedo llegar directo?</span>
+                        <span>¿Necesito agendar cita o puedo llegar directo?</span>
                         <span class="ml-4 flex-shrink-0 text-slate-400 group-open:rotate-180 transition-transform duration-300">
                             <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </span>
                     </summary>
-                    <p data-es="Recomendamos agendar previamente en nuestra plataforma para garantizar tu horario sin filas. Sin embargo, si presentas un dolor agudo o urgencia dental, te atendemos de inmediato según disponibilidad." data-en="We recommend booking in advance on our platform to secure your slot without waiting. However, for dental emergencies, we attend as soon as possible." class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
+                    <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
                         Recomendamos agendar previamente en nuestra plataforma para garantizar tu horario sin filas. Sin embargo, si presentas un dolor agudo o urgencia dental, te atendemos de inmediato según disponibilidad.
                     </p>
                 </details>
@@ -322,12 +313,12 @@
                 <!-- Pregunta 2 -->
                 <details class="group bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 transition-all [&_summary::-webkit-details-marker]:hidden">
                     <summary class="flex items-center justify-between cursor-pointer font-semibold text-slate-900 dark:text-white text-base">
-                        <span data-es="¿Qué métodos de pago aceptan?" data-en="What payment methods do you accept?">¿Qué métodos de pago aceptan?</span>
+                        <span>¿Qué métodos de pago aceptan?</span>
                         <span class="ml-4 flex-shrink-0 text-slate-400 group-open:rotate-180 transition-transform duration-300">
                             <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </span>
                     </summary>
-                    <p data-es="Aceptamos efectivo, transferencias bancarias (SPEI) y tarjetas de débito o crédito directamente en recepción." data-en="We accept cash, bank transfers (SPEI), and debit or credit cards directly at the reception." class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
+                    <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
                         Aceptamos efectivo, transferencias bancarias (SPEI) y tarjetas de débito o crédito directamente en recepción.
                     </p>
                 </details>
@@ -335,12 +326,12 @@
                 <!-- Pregunta 3 -->
                 <details class="group bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 transition-all [&_summary::-webkit-details-marker]:hidden">
                     <summary class="flex items-center justify-between cursor-pointer font-semibold text-slate-900 dark:text-white text-base">
-                        <span data-es="¿Atienden niños en la clínica?" data-en="Do you treat children at the clinic?">¿Atienden niños en la clínica?</span>
+                        <span>¿Atienden niños en la clínica?</span>
                         <span class="ml-4 flex-shrink-0 text-slate-400 group-open:rotate-180 transition-transform duration-300">
                             <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </span>
                     </summary>
-                    <p data-es="¡Sí! Contamos con área de pediatría y desarrollo infantil a cargo de la Dra. María Elena Ruiz, enfocada en atención médica infantil y control del desarrollo con la mayor paciencia." data-en="Yes! We have a pediatrics and child development department led by Dr. María Elena Ruiz, focusing on gentle medical care for children." class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
+                    <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
                         ¡Sí! Contamos con área de pediatría y desarrollo infantil a cargo de la Dra. María Elena Ruiz, enfocada en atención médica infantil y control del desarrollo con la mayor paciencia.
                     </p>
                 </details>
@@ -348,12 +339,12 @@
                 <!-- Pregunta 4 -->
                 <details class="group bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 transition-all [&_summary::-webkit-details-marker]:hidden">
                     <summary class="flex items-center justify-between cursor-pointer font-semibold text-slate-900 dark:text-white text-base">
-                        <span data-es="¿Dónde están ubicados y hay estacionamiento?" data-en="Where are you located and is there parking?">¿Dónde están ubicados y hay estacionamiento?</span>
+                        <span>¿Dónde están ubicados y hay estacionamiento?</span>
                         <span class="ml-4 flex-shrink-0 text-slate-400 group-open:rotate-180 transition-transform duration-300">
                             <svg class="w-5 h-5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </span>
                     </summary>
-                    <p data-es="Estamos en Calle Reynosa No. 5, Col. Nueva Tacoteno, Minatitlán. La zona cuenta con espacio accesible y seguro para estacionar tu vehículo sin complicaciones." data-en="We are located at Calle Reynosa No. 5, Col. Nueva Tacoteno, Minatitlán. The area has safe and easy street parking." class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
+                    <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60 pt-3">
                         Estamos en Calle Reynosa No. 5, Col. Nueva Tacoteno, Minatitlán. La zona cuenta con espacio accesible y seguro para estacionar tu vehículo sin complicaciones.
                     </p>
                 </details>
@@ -372,8 +363,8 @@
                 <div class="inline-flex items-center space-x-1 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 px-3 py-1 rounded-full text-xs font-semibold mb-3">
                     <span>★ 5.0 en Google Reviews</span>
                 </div>
-                <h2 data-es="Lo que dicen nuestros pacientes" data-en="What our patients say" class="text-3xl font-bold text-slate-900 dark:text-white">Lo que dicen nuestros pacientes</h2>
-                <p data-es="Opiniones reales de familias que confían en nuestra atención en Minatitlán." data-en="Real reviews from families who trust our care in Minatitlán." class="text-slate-600 dark:text-slate-400 mt-2">Opiniones reales de familias que confían en nuestra atención en Minatitlán.</p>
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Lo que dicen nuestros pacientes</h2>
+                <p class="text-slate-600 dark:text-slate-400 mt-2">Opiniones reales de familias que confían en nuestra atención en Minatitlán.</p>
             </div>
 
             <!-- Grid de Tarjetas de Reseñas -->
@@ -383,14 +374,14 @@
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex text-amber-400 mb-3 text-sm">★★★★★</div>
-                        <p data-es="“Excelente atención de los doctores. Llevé a mi hijo a consulta pediátrica y el trato fue con mucha paciencia y calidez. Muy recomendados en Minatitlán.”" data-en="“Excellent care from the doctors. I took my son for a pediatric consultation and they were very patient and warm. Highly recommended.”" class="text-slate-700 dark:text-slate-300 text-sm italic">
+                        <p class="text-slate-700 dark:text-slate-300 text-sm italic">
                             “Excelente atención de los doctores. Llevé a mi hijo a consulta pediátrica y el trato fue con mucha paciencia y calidez. Muy recomendados en Minatitlán.”
                         </p>
                     </div>
                     <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
                         <div>
                             <p class="font-bold text-slate-900 dark:text-white text-sm">María Fernanda R.</p>
-                            <p data-es="Paciente verificado" data-en="Verified Patient" class="text-slate-400 text-xs">Paciente verificado</p>
+                            <p class="text-slate-400 text-xs">Paciente verificado</p>
                         </div>
                         <span class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-md font-medium">Google</span>
                     </div>
@@ -400,14 +391,14 @@
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex text-amber-400 mb-3 text-sm">★★★★★</div>
-                        <p data-es="“Instalaciones muy limpias, atención rápida y sin dolor en mi tratamiento dental. El Dr. Ricardo explica todo el procedimiento con mucho detalle.”" data-en="“Very clean facilities, fast and painless dental treatment. Dr. Ricardo explains the whole procedure in great detail.”" class="text-slate-700 dark:text-slate-300 text-sm italic">
+                        <p class="text-slate-700 dark:text-slate-300 text-sm italic">
                             “Instalaciones muy limpias, atención rápida y sin dolor en mi tratamiento dental. El Dr. Ricardo explica todo el procedimiento con mucho detalle.”
                         </p>
                     </div>
                     <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
                         <div>
                             <p class="font-bold text-slate-900 dark:text-white text-sm">Carlos A. Gómez</p>
-                            <p data-es="Paciente verificado" data-en="Verified Patient" class="text-slate-400 text-xs">Paciente verificado</p>
+                            <p class="text-slate-400 text-xs">Paciente verificado</p>
                         </div>
                         <span class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-md font-medium">Google</span>
                     </div>
@@ -417,14 +408,14 @@
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex text-amber-400 mb-3 text-sm">★★★★★</div>
-                        <p data-es="“Agendé en la página y me atendieron exactamente a la hora. Muy buena ubicación y profesionalismo de todo el equipo de la clínica.”" data-en="“I booked on the website and was attended right on time. Great location and great professionalism from the whole team.”" class="text-slate-700 dark:text-slate-300 text-sm italic">
+                        <p class="text-slate-700 dark:text-slate-300 text-sm italic">
                             “Agendé en la página y me atendieron exactamente a la hora. Muy buena ubicación y profesionalismo de todo el equipo de la clínica.”
                         </p>
                     </div>
                     <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
                         <div>
                             <p class="font-bold text-slate-900 dark:text-white text-sm">Laura E. Hernández</p>
-                            <p data-es="Paciente verificado" data-en="Verified Patient" class="text-slate-400 text-xs">Paciente verificado</p>
+                            <p class="text-slate-400 text-xs">Paciente verificado</p>
                         </div>
                         <span class="text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-1 rounded-md font-medium">Google</span>
                     </div>
@@ -434,7 +425,7 @@
 
             <!-- Botón para ver más en Google Maps -->
             <div class="text-center mt-10">
-                <a href="https://www.google.com/maps/place/Cl%C3%ADnica+Dental+Sta+Clara/@17.9928026,-94.5835237,14z/data=!4m12!1m2!2m1!1scl%C3%ADnica+dental+santa+clara+maps!3m8!1s0x85ea29be6e0ddfb9:0x5ff2f4766f95e410!8m2!3d17.9928026!4d-94.5454149!9m1!1b1!15sCiBjbMOtbmljYSBkZW50YWwgc2FudGEgY2xhcmEgbWFwc5IBDWRlbnRhbF9jbGluaWPgAQA!16s%2Fg%2F11m9r7wbr1?entry=ttu&g_ep=EgoyMDI2MTEwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" data-es="Ver más opiniones en Google Maps &rarr;" data-en="Read more reviews on Google Maps &rarr;" class="inline-flex items-center text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                <a href="https://www.google.com/maps/place/Cl%C3%ADnica+Dental+Sta+Clara/@17.9928026,-94.5835237,14z/data=!4m12!1m2!2m1!1scl%C3%ADnica+dental+santa+clara+maps!3m8!1s0x85ea29be6e0ddfb9:0x5ff2f4766f95e410!8m2!3d17.9928026!4d-94.5454149!9m1!1b1!15sCiBjbMOtbmljYSBkZW50YWwgc2FudGEgY2xhcmEgbWFwc5IBDWRlbnRhbF9jbGluaWPgAQA!16s%2Fg%2F11m9r7wbr1?entry=ttu&g_ep=EgoyMDI2MTEwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="inline-flex items-center text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
                     Ver más opiniones en Google Maps &rarr;
                 </a>
             </div>
@@ -445,8 +436,8 @@
     <section id="contacto" class="py-16 bg-slate-50 dark:bg-slate-950 border-t dark:border-slate-800 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
             <div>
-                <h2 data-es="Visítanos en Minatitlán" data-en="Visit Us in Minatitlán" class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Visítanos en Minatitlán</h2>
-                <p data-es="Estamos ubicados en una zona accesible y segura, listos para brindarte la atención que mereces." data-en="We are located in an accessible and safe area, ready to provide the care you deserve." class="text-slate-600 dark:text-slate-300 mb-6">Estamos ubicados en una zona accesible y segura, listos para brindarte la atención que mereces.</p>
+                <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-4">Visítanos en Minatitlán</h2>
+                <p class="text-slate-600 dark:text-slate-300 mb-6">Estamos ubicados en una zona accesible y segura, listos para brindarte la atención que mereces.</p>
                 <div class="space-y-4 text-slate-700 dark:text-slate-300 text-sm">
                     <!-- Dirección -->
                     <div class="flex items-start space-x-3">
@@ -454,7 +445,7 @@
                             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                             <circle cx="12" cy="10" r="3"></circle>
                         </svg>
-                        <p><strong><span data-es="Dirección:" data-en="Address:">Dirección:</span></strong> Calle Reynosa No. 5 Colonia Nueva Tacoteno, Minatitlán, 96735</p>
+                        <p><strong>Dirección:</strong> Calle Reynosa No. 5 Colonia Nueva Tacoteno, Minatitlán, 96735</p>
                     </div>
 
                     <!-- Horarios -->
@@ -463,7 +454,7 @@
                             <circle cx="12" cy="12" r="10"></circle>
                             <polyline points="12 6 12 12 16 14"></polyline>
                         </svg>
-                        <p><strong><span data-es="Horarios:" data-en="Hours:">Horarios:</span></strong> <span data-es="Lunes a Sábados de 9:00 AM a 7:00 PM" data-en="Monday to Saturday 9:00 AM to 7:00 PM">Lunes a Sábados de 9:00 AM a 7:00 PM</span></p>
+                        <p><strong>Horarios:</strong> Lunes a Sábados de 9:00 AM a 7:00 PM</p>
                     </div>
 
                     <!-- Teléfono / WhatsApp -->
@@ -471,7 +462,7 @@
                         <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
                         </svg>
-                        <p><strong><span data-es="Teléfono / WhatsApp:" data-en="Phone / WhatsApp:">Teléfono / WhatsApp:</span></strong> +52 922 114 5756</p>
+                        <p><strong>Teléfono / WhatsApp:</strong> +52 922 114 5756</p>
                     </div>
                 </div>
             </div>
@@ -500,7 +491,7 @@
             <!-- Nombre de la clínica y ubicación -->
             <div>
                 <p class="font-bold text-slate-800 dark:text-slate-200 text-sm">Clínica Dental Santa Clara</p>
-                <p class="text-slate-500 dark:text-slate-500 mt-0.5" data-es="Atención médica e integral en Minatitlán, Veracruz." data-en="Comprehensive medical care in Minatitlán, Veracruz.">Atención médica e integral en Minatitlán, Veracruz.</p>
+                <p class="text-slate-500 dark:text-slate-500 mt-0.5">Atención médica e integral en Minatitlán, Veracruz.</p>
             </div>
 
             <!-- Redes Sociales Integradas -->
@@ -518,13 +509,13 @@
 
             <!-- Derechos reservados -->
             <div class="text-slate-500 dark:text-slate-500">
-                <p>&copy; 2026 Clínica Dental Santa Clara. <span data-es="Todos los derechos reservados." data-en="All rights reserved.">Todos los derechos reservados.</span></p>
+                <p>&copy; 2026 Clínica Dental Santa Clara. Todos los derechos reservados.</p>
             </div>
 
         </div>
     </footer>
 
-    <!-- Scripts: Carrusel, Modo Oscuro, Idioma y Menús -->
+    <!-- Scripts: Carrusel, Modo Oscuro y Menús -->
     <script>
         // Carrusel
         let currentSlide = 0;
@@ -562,16 +553,12 @@
             if (isDark) {
                 document.documentElement.classList.add('dark');
                 themeIconContainer.innerHTML = sunIcon;
-                themeText.setAttribute('data-es', 'Modo Claro');
-                themeText.setAttribute('data-en', 'Light Mode');
+                themeText.textContent = 'Modo Claro';
             } else {
                 document.documentElement.classList.remove('dark');
                 themeIconContainer.innerHTML = moonIcon;
-                themeText.setAttribute('data-es', 'Modo Oscuro');
-                themeText.setAttribute('data-en', 'Dark Mode');
+                themeText.textContent = 'Modo Oscuro';
             }
-            const currentLang = document.documentElement.lang || 'es';
-            themeText.textContent = themeText.getAttribute(`data-${currentLang}`);
         }
 
         const isDarkMode = localStorage.getItem('color-theme') === 'dark' || 
@@ -584,21 +571,6 @@
             localStorage.setItem('color-theme', nextState ? 'dark' : 'light');
             updateThemeUI(nextState);
         });
-
-        // Multi-idioma
-        let currentLang = 'es';
-
-        function toggleLanguage() {
-            currentLang = currentLang === 'es' ? 'en' : 'es';
-            document.documentElement.lang = currentLang;
-            const translatableElements = document.querySelectorAll('[data-es]');
-
-            translatableElements.forEach(el => {
-                el.innerHTML = currentLang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-es');
-            });
-
-            document.getElementById('lang-label').innerText = currentLang === 'es' ? 'ES / EN' : 'EN / ES';
-        }
 
         // Menús desplegables
         function toggleConfigMenu() {
