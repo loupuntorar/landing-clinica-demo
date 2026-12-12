@@ -92,6 +92,11 @@ def agendar():
     return render_template("agendar.html")
 
 
+@app.route("/mi-cita")
+def mi_cita():
+    return render_template("mi-cita.html")
+
+
 # --- RUTAS DOCTOR ---
 @app.route("/login-doctor", methods=["GET", "POST"])
 @app.route("/login-doctor.html", methods=["GET", "POST"])
@@ -202,13 +207,76 @@ def logout_admin():
     return redirect(url_for("login_admin"))
 
 
-# --- APIs DE CITAS ---
+# --- APIs DE CITAS Y CONSULTA ---
+@app.route("/api/horarios-ocupados", methods=["GET"])
+def horarios_ocupados():
+    doctor = request.args.get("doctor", "").strip()
+    fecha = request.args.get("fecha", "").strip()
+
+    if not doctor or not fecha:
+        return jsonify({"ocupados": []})
+
+    conn = get_db()
+    filas = conn.execute("""
+        SELECT hora FROM citas
+        WHERE doctor = ? AND fecha = ? AND estatus IN ('pendiente_pago', 'confirmada')
+    """, (doctor, fecha)).fetchall()
+    conn.close()
+
+    horas = [fila["hora"] for fila in filas]
+    return jsonify({"ocupados": horas})
+
+
+@app.route("/api/consultar-cita", methods=["GET"])
+def consultar_cita():
+    busqueda = request.args.get("q", "").strip().upper()
+    if not busqueda:
+        return jsonify({"status": "error", "message": "Ingresa tu folio (ej. SC-1234) o teléfono."}), 400
+
+    solo_digitos = "".join(filter(str.isdigit, busqueda))
+
+    conn = get_db()
+    if busqueda.startswith("SC-") or len(solo_digitos) <= 5:
+        folio_buscar = busqueda if busqueda.startswith("SC-") else f"SC-{solo_digitos}"
+        citas = conn.execute(
+            "SELECT folio, paciente_nombre, servicio, doctor, fecha, hora, estatus FROM citas WHERE folio = ?",
+            (folio_buscar,)
+        ).fetchall()
+    else:
+        citas = conn.execute(
+            "SELECT folio, paciente_nombre, servicio, doctor, fecha, hora, estatus FROM citas WHERE REPLACE(REPLACE(paciente_telefono, ' ', ''), '-', '') LIKE ? ORDER BY fecha DESC, hora DESC",
+            (f"%{solo_digitos}%",)
+        ).fetchall()
+    conn.close()
+
+    if not citas:
+        return jsonify({"status": "not_found", "message": "No encontramos ninguna cita con ese folio o teléfono."}), 404
+
+    return jsonify({"status": "ok", "citas": [dict(c) for c in citas]})
+
+
 @app.route("/api/citas", methods=["POST"])
 def crear_cita():
     data = request.json
-    folio = f"SC-{random.randint(1000, 9999)}"
+    doctor = data["doctor"].strip()
+    fecha = data["fecha"].strip()
+    hora = data["hora"].strip()
 
     conn = get_db()
+    ya_ocupada = conn.execute("""
+        SELECT id FROM citas
+        WHERE doctor = ? AND fecha = ? AND hora = ? AND estatus IN ('pendiente_pago', 'confirmada')
+    """, (doctor, fecha, hora)).fetchone()
+
+    if ya_ocupada:
+        conn.close()
+        return jsonify({
+            "status": "error",
+            "message": "Ese horario ya fue reservado por otro paciente. Por favor elige otra hora."
+        }), 409
+
+    folio = f"SC-{random.randint(1000, 9999)}"
+
     conn.execute("""
         INSERT INTO citas (folio, paciente_nombre, paciente_telefono, referencia_pago, servicio, doctor, fecha, hora, estatus)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente_pago')
@@ -218,9 +286,9 @@ def crear_cita():
         data["telefono"],
         data.get("referencia", ""),
         data["servicio"],
-        data["doctor"],
-        data["fecha"],
-        data["hora"]
+        doctor,
+        fecha,
+        hora
     ))
     conn.commit()
     conn.close()
@@ -254,5 +322,3 @@ def eliminar_cita():
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
-
-    

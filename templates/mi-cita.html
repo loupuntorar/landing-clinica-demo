@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultar mi Cita | Clínica Dental Sta Clara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brandDark: '#070d19',
+            cardDark: '#0f172a',
+            borderDark: '#1e293b'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-brandDark dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Barra superior -->
+  <header class="border-b border-slate-200 dark:border-borderDark bg-white/80 dark:bg-brandDark/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Volver a la clínica
+      </a>
+
+      <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white">
+        Clínica Dental <span class="text-emerald-500">Sta Clara</span>
+      </span>
+
+      <a href="/agendar" class="text-xs font-semibold text-emerald-500 hover:underline">
+        + Nueva cita
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-10 sm:py-14 space-y-6">
+    
+    <div class="text-center space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-emerald-500">Seguimiento de pacientes</p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Consulta tu reservación</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        Ingresa tu folio de cita (ej. <span class="font-mono text-emerald-400">SC-4821</span>) o el número de WhatsApp con el que agendaste.
+      </p>
+    </div>
+
+    <!-- Buscador -->
+    <div class="bg-white dark:bg-cardDark border border-slate-200 dark:border-borderDark rounded-2xl p-6 shadow-xl">
+      <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+        <input type="text" id="queryInput" required placeholder="Folio SC-XXXX o teléfono a 10 dígitos"
+          class="flex-1 px-4 py-3 rounded-xl bg-slate-50 dark:bg-brandDark border border-slate-300 dark:border-borderDark text-sm focus:outline-none focus:border-emerald-500" />
+        <button type="submit" id="btnBuscar"
+          class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 transition shrink-0">
+          Buscar cita
+        </button>
+      </form>
+    </div>
+
+    <!-- Alerta de error / no encontrado -->
+    <div id="errorBox" class="hidden p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm text-center"></div>
+
+    <!-- Contenedor de resultados -->
+    <div id="resultsContainer" class="space-y-4"></div>
+
+  </main>
+
+  <script>
+    const STATUS_BADGES = {
+      pendiente_pago: {
+        label: '🟡 Pendiente de validar anticipo',
+        classes: 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+      },
+      confirmada: {
+        label: '🟢 Cita Confirmada',
+        classes: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+      },
+      atendida: {
+        label: '🔵 Consulta Atendida',
+        classes: 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+      }
+    };
+
+    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('queryInput').value.trim();
+      const btn = document.getElementById('btnBuscar');
+      const errorBox = document.getElementById('errorBox');
+      const resultsContainer = document.getElementById('resultsContainer');
+
+      errorBox.classList.add('hidden');
+      resultsContainer.innerHTML = '';
+      btn.disabled = true;
+      btn.textContent = 'Buscando...';
+
+      try {
+        const res = await fetch(`/api/consultar-cita?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorBox.textContent = data.message || 'No se encontraron resultados.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        resultsContainer.innerHTML = data.citas.map(cita => {
+          const badge = STATUS_BADGES[cita.estatus] || STATUS_BADGES.pendiente_pago;
+          return `
+            <div class="rounded-2xl bg-white dark:bg-cardDark border border-slate-200 dark:border-borderDark overflow-hidden shadow-xl">
+              <div class="p-4 bg-emerald-500/10 border-b border-dashed border-slate-300 dark:border-borderDark flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Folio de Reservación</p>
+                  <p class="text-lg font-mono font-extrabold text-emerald-500">${cita.folio}</p>
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full border ${badge.classes}">
+                  ${badge.label}
+                </span>
+              </div>
+
+              <div class="p-5 text-sm space-y-2.5">
+                <div class="flex justify-between gap-4">
+                  <span class="text-slate-500 dark:text-slate-400">Paciente:</span>
+                  <strong class="text-right">${cita.paciente_nombre}</strong>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-slate-500 dark:text-slate-400">Motivo:</span>
+                  <strong class="text-right">${cita.servicio}</strong>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-slate-500 dark:text-slate-400">Especialista:</span>
+                  <strong class="text-right">${cita.doctor}</strong>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-slate-500 dark:text-slate-400">Fecha y hora:</span>
+                  <strong class="text-emerald-500 text-right">${cita.fecha} · ${cita.hora}</strong>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-borderDark text-[11px] text-slate-500 dark:text-slate-400">
+                  📍 Calle Reynosa No. 5, Col. Nueva Tacoteno, Minatitlán · Favor de llegar 10 minutos antes.
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        errorBox.textContent = 'Error de conexión con el servidor.';
+        errorBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Buscar cita';
+      }
+    });
+  </script>
+</body>
+</html>
