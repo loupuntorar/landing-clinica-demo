@@ -343,10 +343,7 @@
       { id: 'urgencia', name: 'Urgencia / Dolor Dental', duration: '60 min', tag: 'Atención prioritaria', desc: 'Alivio inmediato de dolor, inflamación o fractura.' }
     ];
 
-    const DOCTORS = [
-      { id: 1, name: 'Dr. Alejandro Morales', specialty: 'Odontología General y Estética', cedula: 'Céd. 11489203', services: ['valoracion', 'limpieza', 'urgencia'] },
-      { id: 2, name: 'Dra. Sofía Mendoza', specialty: 'Ortodoncia y Ortopedia Maxilar', cedula: 'Céd. 12094811', services: ['valoracion', 'ortodoncia', 'limpieza'] }
-    ];
+    const DOCTORS = JSON.parse('{{ doctores | tojson | safe }}');
 
     const ALL_SLOTS = ['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '04:00 PM', '05:00 PM', '06:00 PM', '07:00 PM'];
 
@@ -414,30 +411,35 @@
       goToStep(2);
     }
 
-    // Render Paso 2: Doctores
+    // Render Paso 2: Doctores (Sincronizado con SQLite)
     function renderDoctors() {
       const grid = document.getElementById('doctorsGrid');
-      const available = DOCTORS.filter(d => d.services.includes(state.service.id));
-      grid.innerHTML = available.map(doc => `
+      if (!DOCTORS.length) {
+        grid.innerHTML = `<p class="col-span-full text-sm text-slate-400">No hay especialistas disponibles por el momento.</p>`;
+        return;
+      }
+      grid.innerHTML = DOCTORS.map(doc => {
+        const iniciales = doc.nombre.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+        return `
         <button type="button" onclick="selectDoctor(${doc.id})"
           class="text-left p-4 rounded-xl border border-slate-200 dark:border-borderDark bg-slate-50/60 dark:bg-brandDark/70 hover:border-emerald-500 transition flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold flex items-center justify-center shrink-0">
-            ${doc.name.split(' ')[1][0]}${doc.name.split(' ')[2][0]}
+            ${iniciales}
           </div>
           <div>
-            <p class="font-semibold text-sm">${doc.name}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">${doc.specialty}</p>
-            <p class="text-[11px] text-emerald-500 mt-0.5">${doc.cedula}</p>
+            <p class="font-semibold text-sm">${doc.nombre}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${doc.especialidad}</p>
+            <p class="text-[11px] text-emerald-500 mt-0.5">Céd. ${doc.cedula || 'En trámite'}</p>
           </div>
         </button>
-      `).join('');
+      `}).join('');
     }
 
     async function selectDoctor(doctorId) {
       state.doctor = DOCTORS.find(d => d.id === doctorId);
       state.time = '';
       document.getElementById('btnToStep4').disabled = true;
-      document.getElementById('selectedDoctorBadge').textContent = state.doctor.name;
+      document.getElementById('selectedDoctorBadge').textContent = state.doctor.nombre;
       goToStep(3);
       await fetchOccupiedAndRender();
     }
@@ -451,7 +453,7 @@
 
       try {
         const params = new URLSearchParams({
-          doctor: state.doctor.name,
+          doctor: state.doctor.nombre,
           fecha: state.date
         });
         const res = await fetch(`/api/horarios-ocupados?${params.toString()}`);
@@ -520,7 +522,7 @@
 
       if (step === 4) {
         document.getElementById('summaryService').textContent = state.service.name;
-        document.getElementById('summaryDoctor').textContent = state.doctor.name;
+        document.getElementById('summaryDoctor').textContent = state.doctor.nombre;
         document.getElementById('summaryDateTime').textContent = `${state.date} · ${state.time}`;
       }
     }
@@ -548,7 +550,7 @@
             telefono: phone,
             referencia: ref,
             servicio: state.service.name,
-            doctor: state.doctor.name,
+            doctor: state.doctor.nombre,
             fecha: state.date,
             hora: state.time
           })
@@ -574,7 +576,7 @@
         document.getElementById('confName').textContent = name;
         document.getElementById('confPhone').textContent = phone;
         document.getElementById('confService').textContent = state.service.name;
-        document.getElementById('confDoctor').textContent = state.doctor.name;
+        document.getElementById('confDoctor').textContent = state.doctor.nombre;
         document.getElementById('confDateTime').textContent = `${state.date} · ${state.time}`;
         document.getElementById('confRef').textContent = ref ? `(Ref: ${ref})` : '';
 
@@ -583,7 +585,7 @@
           `• *Folio:* ${code}\n` +
           `• *Paciente:* ${name}\n` +
           `• *Motivo:* ${state.service.name}\n` +
-          `• *Especialista:* ${state.doctor.name}\n` +
+          `• *Especialista:* ${state.doctor.nombre}\n` +
           `• *Fecha y hora:* ${state.date} a las ${state.time}` +
           (ref ? `\n• *Ref. SPEI:* ${ref}` : '')
         );

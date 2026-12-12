@@ -6,7 +6,6 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for, s
 app = Flask(__name__)
 app.secret_key = "clave-secreta-clinica-staclara"
 
-# Credenciales de Administrador para el MVP
 ADMIN_CORREO = "admin@santaclara.com"
 ADMIN_PASS = "admin123"
 
@@ -25,9 +24,19 @@ def init_db():
             nombre TEXT NOT NULL,
             correo TEXT UNIQUE NOT NULL,
             password TEXT NOT NULL,
-            especialidad TEXT NOT NULL
+            especialidad TEXT NOT NULL,
+            cedula TEXT DEFAULT 'En trámite',
+            foto_url TEXT DEFAULT ''
         )
     """)
+
+    # Migración segura por si clinica.db ya existía sin cedula o foto_url
+    columnas = [row["name"] for row in conn.execute("PRAGMA table_info(doctores)").fetchall()]
+    if "cedula" not in columnas:
+        conn.execute("ALTER TABLE doctores ADD COLUMN cedula TEXT DEFAULT 'En trámite'")
+    if "foto_url" not in columnas:
+        conn.execute("ALTER TABLE doctores ADD COLUMN foto_url TEXT DEFAULT ''")
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS citas (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,9 +59,16 @@ def init_db():
 
     if not existe:
         conn.execute("""
-            INSERT INTO doctores (nombre, correo, password, especialidad)
-            VALUES (?, ?, ?, ?)
-        """, ("Dr. Alejandro Morales", "dr.ejemplo@santaclara.com", "123456", "Odontología General"))
+            INSERT INTO doctores (nombre, correo, password, especialidad, cedula, foto_url)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            "Dr. Alejandro Morales",
+            "dr.ejemplo@santaclara.com",
+            "123456",
+            "Odontología General y Estética",
+            "12345678",
+            "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=300"
+        ))
 
     conn.commit()
     conn.close()
@@ -79,17 +95,23 @@ def admin_required(f):
     return decorated
 
 
-# --- RUTAS PÚBLICAS ---
+# --- RUTAS PÚBLICAS (Sincronizadas con SQLite) ---
 @app.route("/")
 @app.route("/index.html")
 def index():
-    return render_template("index.html")
+    conn = get_db()
+    doctores = conn.execute("SELECT id, nombre, especialidad, cedula, foto_url FROM doctores ORDER BY id ASC").fetchall()
+    conn.close()
+    return render_template("index.html", doctores=[dict(d) for d in doctores])
 
 
 @app.route("/agendar")
 @app.route("/agendar.html")
 def agendar():
-    return render_template("agendar.html")
+    conn = get_db()
+    doctores = conn.execute("SELECT id, nombre, especialidad, cedula, foto_url FROM doctores ORDER BY id ASC").fetchall()
+    conn.close()
+    return render_template("agendar.html", doctores=[dict(d) for d in doctores])
 
 
 @app.route("/mi-cita")
@@ -182,6 +204,8 @@ def dashboard_admin():
 def agregar_doctor():
     nombre = request.form.get("nombre", "").strip()
     especialidad = request.form.get("especialidad", "").strip()
+    cedula = request.form.get("cedula", "").strip() or "En trámite"
+    foto_url = request.form.get("foto_url", "").strip()
     correo = request.form.get("correo", "").strip()
     password = request.form.get("password", "").strip()
 
@@ -189,8 +213,8 @@ def agregar_doctor():
         conn = get_db()
         try:
             conn.execute(
-                "INSERT INTO doctores (nombre, correo, password, especialidad) VALUES (?, ?, ?, ?)",
-                (nombre, correo, password, especialidad)
+                "INSERT INTO doctores (nombre, correo, password, especialidad, cedula, foto_url) VALUES (?, ?, ?, ?, ?, ?)",
+                (nombre, correo, password, especialidad, cedula, foto_url)
             )
             conn.commit()
         except sqlite3.IntegrityError:
@@ -198,6 +222,43 @@ def agregar_doctor():
         finally:
             conn.close()
 
+    return redirect(url_for("dashboard_admin"))
+
+
+@app.route("/admin/doctores/editar/<int:doc_id>", methods=["POST"])
+@admin_required
+def editar_doctor(doc_id):
+    nombre = request.form.get("nombre", "").strip()
+    especialidad = request.form.get("especialidad", "").strip()
+    cedula = request.form.get("cedula", "").strip() or "En trámite"
+    foto_url = request.form.get("foto_url", "").strip()
+    correo = request.form.get("correo", "").strip()
+    password = request.form.get("password", "").strip()
+
+    if nombre and correo and password:
+        conn = get_db()
+        try:
+            conn.execute("""
+                UPDATE doctores
+                SET nombre = ?, especialidad = ?, cedula = ?, foto_url = ?, correo = ?, password = ?
+                WHERE id = ?
+            """, (nombre, especialidad, cedula, foto_url, correo, password, doc_id))
+            conn.commit()
+        except sqlite3.IntegrityError:
+            pass
+        finally:
+            conn.close()
+
+    return redirect(url_for("dashboard_admin"))
+
+
+@app.route("/admin/doctores/eliminar/<int:doc_id>", methods=["POST"])
+@admin_required
+def eliminar_doctor(doc_id):
+    conn = get_db()
+    conn.execute("DELETE FROM doctores WHERE id = ?", (doc_id,))
+    conn.commit()
+    conn.close()
     return redirect(url_for("dashboard_admin"))
 
 
