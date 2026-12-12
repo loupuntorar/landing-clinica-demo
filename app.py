@@ -1,79 +1,175 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
-from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+import sqlite3
+import random
+from functools import wraps
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session
 
 app = Flask(__name__)
-app.secret_key = 'clave_secreta_para_flash'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///clinica.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.secret_key = "clave-secreta-clinica-staclara"
 
-db = SQLAlchemy(app)
 
-class Doctor(db.Model):
-    __tablename__ = 'doctors'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    specialty = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password = db.Column(db.String(120), nullable=False)
-    appointments = db.relationship('Appointment', backref='doctor', lazy=True)
+def get_db():
+    conn = sqlite3.connect("clinica.db")
+    conn.row_factory = sqlite3.Row
+    return conn
 
-class Patient(db.Model):
-    __tablename__ = 'patients'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    phone = db.Column(db.String(20), nullable=True)
-    appointments = db.relationship('Appointment', backref='patient', lazy=True)
 
-class Appointment(db.Model):
-    __tablename__ = 'appointments'
-    id = db.Column(db.Integer, primary_key=True)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
-    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False)
-    appointment_date = db.Column(db.DateTime, nullable=False)
-    description = db.Column(db.Text, nullable=True)
-    status = db.Column(db.String(20), default='scheduled')
-
-@app.route('/')
-def index():
-    return render_template('index.html')
-
-@app.route('/agendar', methods=['GET', 'POST'])
-def agendar():
-    if request.method == 'POST':
-        name = request.form.get('name')
-        email = request.form.get('email')
-        phone = request.form.get('phone')
-        doctor_id = request.form.get('doctor_id')
-        date_str = request.form.get('date')
-        description = request.form.get('description')
-
-        # Buscar o crear paciente
-        patient = Patient.query.filter_by(email=email).first()
-        if not patient:
-            patient = Patient(name=name, email=email, phone=phone)
-            db.session.add(patient)
-            db.session.commit()
-
-        # Crear la cita
-        appointment_date = datetime.strptime(date_str, '%Y-%m-%dT%H:%M')
-        new_appointment = Appointment(
-            doctor_id=doctor_id,
-            patient_id=patient.id,
-            appointment_date=appointment_date,
-            description=description
+def init_db():
+    conn = get_db()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS doctores (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            correo TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            especialidad TEXT NOT NULL
         )
-        db.session.add(new_appointment)
-        db.session.commit()
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS citas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            folio TEXT UNIQUE NOT NULL,
+            paciente_nombre TEXT NOT NULL,
+            paciente_telefono TEXT NOT NULL,
+            referencia_pago TEXT,
+            servicio TEXT NOT NULL,
+            doctor TEXT NOT NULL,
+            fecha TEXT NOT NULL,
+            hora TEXT NOT NULL,
+            estatus TEXT DEFAULT 'pendiente_pago'
+        )
+    """)
 
-        flash('¡Cita agendada con éxito!')
-        return redirect(url_for('index'))
+    # Doctor de prueba precargado si la base está vacía
+    existe = conn.execute(
+        "SELECT id FROM doctores WHERE correo = ?",
+        ("dr.ejemplo@santaclara.com",)
+    ).fetchone()
 
-    doctors = Doctor.query.all()
-    return render_template('agendar.html', doctors=doctors)
+    if not existe:
+        conn.execute("""
+            INSERT INTO doctores (nombre, correo, password, especialidad)
+            VALUES (?, ?, ?, ?)
+        """, ("Dr. Alejandro Morales", "dr.ejemplo@santaclara.com", "123456", "Odontología General"))
 
-if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    conn.commit()
+    conn.close()
+
+
+init_db()
+
+
+def login_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if "doctor_id" not in session:
+            return redirect(url_for("login_doctor"))
+        return f(*args, **kwargs)
+    return decorated
+
+
+# --- RUTAS DE NAVEGACIÓN (Vistas HTML) ---
+@app.route("/")
+@app.route("/index.html")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/agendar")
+@app.route("/agendar.html")
+def agendar():
+    return render_template("agendar.html")
+
+
+@app.route("/login-doctor", methods=["GET", "POST"])
+@app.route("/login-doctor.html", methods=["GET", "POST"])
+@app.route("/login/doctor", methods=["GET", "POST"])
+def login_doctor():
+    error = None
+    if request.method == "POST":
+        correo = request.form.get("correo", "").strip()
+        password = request.form.get("password", "").strip()
+
+        conn = get_db()
+        doc = conn.execute(
+            "SELECT * FROM doctores WHERE correo = ? AND password = ?",
+            (correo, password)
+        ).fetchone()
+        conn.close()
+
+        if doc:
+            session["doctor_id"] = doc["id"]
+            session["doctor_nombre"] = doc["nombre"]
+            return redirect(url_for("dashboard_doctor"))
+        else:
+            error = "Correo o contraseña incorrectos."
+
+    return render_template("login-doctor.html", error=error)
+
+
+@app.route("/login-admin", methods=["GET", "POST"])
+@app.route("/login/admin", methods=["GET", "POST"])
+def login_admin():
+    # Para el MVP redirige al mismo portal de acceso
+    return redirect(url_for("login_doctor"))
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard_doctor():
+    conn = get_db()
+    citas = conn.execute("SELECT * FROM citas ORDER BY fecha ASC, hora ASC").fetchall()
+    conn.close()
+    return render_template(
+        "dashboard-doctor.html",
+        doctor_nombre=session.get("doctor_nombre"),
+        citas=[dict(c) for c in citas]
+    )
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login_doctor"))
+
+
+# --- RUTAS DE API (JSON para agendar y gestionar citas) ---
+@app.route("/api/citas", methods=["POST"])
+def crear_cita():
+    data = request.json
+    folio = f"SC-{random.randint(1000, 9999)}"
+
+    conn = get_db()
+    conn.execute("""
+        INSERT INTO citas (folio, paciente_nombre, paciente_telefono, referencia_pago, servicio, doctor, fecha, hora, estatus)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente_pago')
+    """, (
+        folio,
+        data["nombre"],
+        data["telefono"],
+        data.get("referencia", ""),
+        data["servicio"],
+        data["doctor"],
+        data["fecha"],
+        data["hora"]
+    ))
+    conn.commit()
+    conn.close()
+    return jsonify({"folio": folio, "status": "ok"})
+
+
+@app.route("/api/citas/estatus", methods=["POST"])
+@login_required
+def actualizar_estatus():
+    data = request.json
+    conn = get_db()
+    conn.execute(
+        "UPDATE citas SET estatus = ? WHERE folio = ?",
+        (data["estatus"], data["folio"])
+    )
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "ok"})
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
