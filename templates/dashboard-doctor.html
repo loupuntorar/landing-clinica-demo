@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel del Especialista | Clínica Dental Sta Clara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brandDark: '#070d19',
+            cardDark: '#0f172a',
+            borderDark: '#1e293b',
+            emeraldBrand: '#10b981'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-brandDark dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Barra superior del Portal -->
+  <header class="border-b border-slate-200 dark:border-borderDark bg-white/80 dark:bg-brandDark/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-sm sm:text-base tracking-tight block leading-none">
+            Portal del <span class="text-emerald-500">Especialista</span>
+          </span>
+          <span class="text-[11px] text-slate-400">Clínica Dental Sta Clara · Minatitlán</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline-block text-xs text-slate-400">
+          Sesión: <strong class="text-slate-200">{{ doctor_nombre if doctor_nombre else 'Dr. Alejandro Morales' }}</strong>
+        </span>
+        <a href="/logout"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-borderDark hover:border-rose-500/50 hover:text-rose-400 transition">
+          Cerrar sesión
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
+
+    <!-- Tarjetas de resumen (KPIs) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="p-5 rounded-2xl bg-white dark:bg-cardDark border border-slate-200 dark:border-borderDark">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total de Citas Agendadas</p>
+        <p id="kpiTotal" class="text-3xl font-bold mt-1 text-white">{{ citas|length if citas is defined else 3 }}</p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white dark:bg-cardDark border border-slate-200 dark:border-borderDark">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Confirmadas (Anticipo OK)</p>
+        <p id="kpiConfirmadas" class="text-3xl font-bold mt-1 text-emerald-400">
+          {{ citas|selectattr('estatus', 'equalto', 'confirmada')|list|length if citas is defined else 2 }}
+        </p>
+      </div>
+      <div class="p-5 rounded-2xl bg-white dark:bg-cardDark border border-slate-200 dark:border-borderDark">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pendientes de Validar</p>
+        <p id="kpiPendientes" class="text-3xl font-bold mt-1 text-amber-400">
+          {{ citas|selectattr('estatus', 'equalto', 'pendiente_pago')|list|length if citas is defined else 1 }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Barra de filtros y búsqueda -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-cardDark p-4 rounded-2xl border border-slate-200 dark:border-borderDark">
+      <div class="flex flex-wrap gap-2" id="filterButtons">
+        <button type="button" onclick="filtrarCitas('todas', this)"
+          class="filter-btn active px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500 text-white transition">
+          Todas
+        </button>
+        <button type="button" onclick="filtrarCitas('confirmada', this)"
+          class="filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-borderDark text-slate-400 hover:border-emerald-500 transition">
+          Confirmadas
+        </button>
+        <button type="button" onclick="filtrarCitas('pendiente_pago', this)"
+          class="filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-borderDark text-slate-400 hover:border-emerald-500 transition">
+          Pendiente Anticipo
+        </button>
+        <button type="button" onclick="filtrarCitas('atendida', this)"
+          class="filter-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-borderDark text-slate-400 hover:border-emerald-500 transition">
+          Atendidas
+        </button>
+      </div>
+
+      <input type="text" id="searchInput" onkeyup="buscarPaciente()" placeholder="Buscar paciente o folio..."
+        class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-brandDark border border-slate-200 dark:border-borderDark text-xs focus:outline-none focus:border-emerald-500" />
+    </div>
+
+    <!-- Tabla de Agenda -->
+    <div class="bg-white dark:bg-cardDark border border-slate-200 dark:border-borderDark rounded-2xl overflow-hidden shadow-xl">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-borderDark bg-slate-50/50 dark:bg-brandDark/60 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-3.5 px-4">Folio</th>
+              <th class="py-3.5 px-4">Fecha y Hora</th>
+              <th class="py-3.5 px-4">Paciente</th>
+              <th class="py-3.5 px-4">Motivo</th>
+              <th class="py-3.5 px-4">Estatus Anticipo</th>
+              <th class="py-3.5 px-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="citasTableBody" class="divide-y divide-slate-200 dark:divide-borderDark text-sm">
+            {% if citas is defined and citas|length > 0 %}
+              {% for c in citas %}
+              <tr class="cita-row hover:bg-slate-50/50 dark:hover:bg-brandDark/40 transition" data-status="{{ c.estatus }}">
+                <td class="py-3.5 px-4 font-mono text-xs font-bold text-emerald-400">{{ c.folio }}</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <span class="font-medium block">{{ c.fecha }}</span>
+                  <span class="text-xs text-emerald-500">{{ c.hora }}</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold block">{{ c.paciente_nombre }}</span>
+                  <a href="https://wa.me/52{{ c.paciente_telefono|replace(' ', '') }}" target="_blank"
+                    class="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-emerald-400 mt-0.5">
+                    📱 {{ c.paciente_telefono }}
+                  </a>
+                </td>
+                <td class="py-3.5 px-4 text-xs text-slate-300">{{ c.servicio }}</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  {% if c.estatus == 'confirmada' %}
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      Confirmada ($150)
+                    </span>
+                  {% elif c.estatus == 'atendida' %}
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                      Atendida
+                    </span>
+                  {% elif c.estatus == 'cancelada' %}
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                      Cancelada
+                    </span>
+                  {% else %}
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                      Pendiente validar
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                  {% if c.estatus == 'pendiente_pago' %}
+                  <button onclick="cambiarEstatus('{{ c.folio }}', 'confirmada')"
+                    class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-white transition">
+                    ✓ Confirmar pago
+                  </button>
+                  {% endif %}
+                  {% if c.estatus in ['confirmada', 'pendiente_pago'] %}
+                  <button onclick="cambiarEstatus('{{ c.folio }}', 'atendida')"
+                    class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500 hover:text-white transition">
+                    Atendida
+                  </button>
+                  <button onclick="cambiarEstatus('{{ c.folio }}', 'cancelada')"
+                    class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-borderDark text-slate-400 hover:border-rose-500 hover:text-rose-400 transition">
+                    ✕
+                  </button>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <!-- Filas de demostración si se abre sin Flask o sin citas aún -->
+              <tr class="cita-row hover:bg-brandDark/40 transition" data-status="confirmada">
+                <td class="py-3.5 px-4 font-mono text-xs font-bold text-emerald-400">SC-4821</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <span class="font-medium block">2026-12-12</span>
+                  <span class="text-xs text-emerald-500">10:00 AM</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold block">Ana María López</span>
+                  <span class="text-xs text-slate-400">📱 922 145 8890</span>
+                </td>
+                <td class="py-3.5 px-4 text-xs text-slate-300">Limpieza Dental Ultrasónica</td>
+                <td class="py-3.5 px-4">
+                  <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    Confirmada ($150)
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-right text-xs text-slate-500">Demo visual</td>
+              </tr>
+              <tr class="cita-row hover:bg-brandDark/40 transition" data-status="pendiente_pago">
+                <td class="py-3.5 px-4 font-mono text-xs font-bold text-emerald-400">SC-4822</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <span class="font-medium block">2026-12-12</span>
+                  <span class="text-xs text-emerald-500">12:00 PM</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold block">Carlos Eduardo Méndez</span>
+                  <span class="text-xs text-slate-400">📱 922 109 3321</span>
+                </td>
+                <td class="py-3.5 px-4 text-xs text-slate-300">Valoración y Diagnóstico</td>
+                <td class="py-3.5 px-4">
+                  <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    Pendiente validar
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-right text-xs text-slate-500">Demo visual</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function filtrarCitas(estatus, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-emerald-500', 'text-white');
+        b.classList.add('border', 'border-slate-200', 'dark:border-borderDark', 'text-slate-400');
+      });
+      btn.classList.add('bg-emerald-500', 'text-white');
+      btn.classList.remove('border', 'border-slate-200', 'dark:border-borderDark', 'text-slate-400');
+
+      document.querySelectorAll('.cita-row').forEach(row => {
+        if (estatus === 'todas' || row.dataset.status === estatus) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    function buscarPaciente() {
+      const term = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.cita-row').forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.classList.toggle('hidden', !text.includes(term));
+      });
+    }
+
+    // Actualiza el estatus en Flask + SQLite
+    async function cambiarEstatus(folio, nuevoEstatus) {
+      try {
+        const res = await fetch('/api/citas/estatus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ folio, estatus: nuevoEstatus })
+        });
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          alert('No se pudo actualizar el estatus de la cita.');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
